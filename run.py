@@ -1,0 +1,7 @@
+from flaskinventory import app
+
+if __name__ == '__main__':
+    
+    app.run()
+
+# StockFlow Flask entry point

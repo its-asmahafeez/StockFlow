@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>StockFlow | {{ 'Overview' if request.path in ['/', '/Overview'] else 'Products' if request.path == '/Product' else 'Locations' if request.path == '/Location' else 'Transfers' }}</title>
+
+    <!-- Bootstrap 4 -->
+    <link rel="stylesheet"
+          href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <!-- Main CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='main.css') }}">
+
+</head>
+
+<body class="dashboard-body">
+
+<div class="dashboard-wrapper">
+
+    <!-- SIDEBAR -->
+    <aside class="dashboard-sidebar">
+
+        <a href="/Overview" class="sidebar-brand">
+
+            <div class="brand-icon has-logo">
+                <img src="{{ url_for('static', filename='images/StockFlow Warehouse Emblem (1).png') }}"
+                    alt="StockFlow Warehouse Emblem"
+                    class="brand-logo">
+            </div>
+
+            <div class="brand-text">
+                <h4>StockFlow</h4>
+                <span>INVENTORY SYSTEM</span>
+            </div>
+
+        </a>
+
+        <div class="sidebar-menu">
+
+            <p class="sidebar-label">WORKSPACE</p>
+
+            <a href="/Overview"
+               class="sidebar-link {% if request.path in ['/', '/Overview'] %}active{% endif %}">
+
+                <span class="sidebar-icon">▦</span>
+                <span>Overview</span>
+
+            </a>
+
+            <a href="/Product"
+               class="sidebar-link {% if request.path == '/Product' %}active{% endif %}">
+
+                <span class="sidebar-icon">▤</span>
+                <span>Products</span>
+
+            </a>
+
+            <a href="/Location"
+               class="sidebar-link {% if request.path == '/Location' %}active{% endif %}">
+
+                <span class="sidebar-icon">⌖</span>
+                <span>Locations</span>
+
+            </a>
+
+            <a href="/Transfers"
+               class="sidebar-link {% if request.path == '/Transfers' %}active{% endif %}">
+
+                <span class="sidebar-icon">⇄</span>
+                <span>Transfers</span>
+
+            </a>
+
+        </div>
+
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-help">
+
+                <div class="help-icon">?</div>
+
+                <div>
+                    <strong>Need help?</strong>
+                    <small>Manage your inventory easily.</small>
+                </div>
+
+            </div>
+
+            <div class="sidebar-version">
+
+                Smart Inventory Management
+
+                <span>Dashboard</span>
+
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN AREA -->
+    <div class="dashboard-main">
+
+        <!-- HEADER -->
+        <header class="dashboard-header">
+
+            <div class="header-left">
+
+                <span class="header-breadcrumb">
+                    Workspace /
+                </span>
+
+                <strong>
+
+                    {% if request.path in ['/', '/Overview'] %}
+                        Overview
+                    {% elif request.path == '/Product' %}
+                        Products
+                    {% elif request.path == '/Location' %}
+                        Locations
+                    {% elif request.path == '/Transfers' %}
+                        Transfers
+                    {% else %}
+                        Dashboard
+                    {% endif %}
+
+                </strong>
+
+            </div>
+
+            <div class="header-right">
+
+                <div class="header-search">
+
+                    <span>⌕</span>
+
+                    <input type="text"
+                           placeholder="Search inventory..."
+                           aria-label="Search inventory">
+
+                    <kbd>⌘ K</kbd>
+
+                </div>
+
+                <button class="notification-button"
+                        type="button"
+                        aria-label="Notifications">
+
+                    ♧
+
+                    <span class="notification-dot"></span>
+
+                </button>
+
+                <div class="profile-area">
+
+                    <div class="profile-avatar">
+                        SI
+                    </div>
+
+                    <div class="profile-details">
+
+                        <strong>Administrator</strong>
+                        <span>Inventory Manager</span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- PAGE CONTENT -->
+        <main class="dashboard-content">
+
+            {% block content %}
+
+            <!-- WELCOME SECTION -->
+            <section class="dashboard-welcome">
+
+                <div>
+
+                    <span class="welcome-label">
+                        INVENTORY MANAGEMENT
+                    </span>
+
+                    <h1>Overview</h1>
+
+                    <p>
+                        Monitor your inventory, track stock levels
+                        and manage warehouse operations.
+                    </p>
+
+                </div>
+
+                <div class="welcome-status">
+
+                    <span class="status-indicator"></span>
+
+                    Inventory overview
+
+                </div>
+
+            </section>
+
+
+            <!-- FLASH MESSAGES -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+
+                {% if messages %}
+
+                    {% for category, message in messages %}
+
+                        <div class="alert alert-{{ category }} dashboard-alert">
+                            {{ message }}
+                        </div>
+
+                    {% endfor %}
+
+                {% endif %}
+
+            {% endwith %}
+
+
+            <!-- STATISTICS -->
+            <section class="stats-grid">
+
+                <!-- TOTAL PRODUCTS -->
+                <div class="stat-card">
+
+                    <div class="stat-top">
+
+                        <div class="stat-icon blue-icon">
+                            ▤
+                        </div>
+
+                        <span class="stat-tag">
+                            Inventory
+                        </span>
+
+                    </div>
+
+                    <div class="stat-number">
+                        {{ products|length }}
+                    </div>
+
+                    <div class="stat-description">
+                        Total Products
+                    </div>
+
+                </div>
+
+
+                <!-- TOTAL STOCK -->
+                <div class="stat-card">
+
+                    <div class="stat-top">
+
+                        <div class="stat-icon green-icon">
+                            ▦
+                        </div>
+
+                        <span class="stat-tag">
+                            Stock
+                        </span>
+
+                    </div>
+
+                    <div class="stat-number">
+                        {{ balance|sum(attribute='quantity') }}
+                    </div>
+
+                    <div class="stat-description">
+                        Total Stock Units
+                    </div>
+
+                </div>
+
+
+                <!-- TOTAL LOCATIONS -->
+                <div class="stat-card">
+
+                    <div class="stat-top">
+
+                        <div class="stat-icon orange-icon">
+                            ⌖
+                        </div>
+
+                        <span class="stat-tag">
+                            Warehouses
+                        </span>
+
+                    </div>
+
+                    <div class="stat-number">
+                        {{ locations|length }}
+                    </div>
+
+                    <div class="stat-description">
+                        Total Registered Locations
+                    </div>
+
+                </div>
+
+
+                <!-- INVENTORY RECORDS -->
+                <div class="stat-card">
+
+                    <div class="stat-top">
+
+                        <div class="stat-icon purple-icon">
+                            ▧
+                        </div>
+
+                        <span class="stat-tag">
+                            Records
+                        </span>
+
+                    </div>
+
+                    <div class="stat-number">
+                        {{ balance|length }}
+                    </div>
+
+                    <div class="stat-description">
+                        Inventory Records
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- WAREHOUSE INVENTORY -->
+            <section class="inventory-section">
+
+                <div class="section-heading">
+
+                    <div>
+
+                        <span class="section-eyebrow">
+                            STOCK DISTRIBUTION
+                        </span>
+
+                        <h2>Warehouse Inventory</h2>
+
+                        <p>
+                            View allocated products across your warehouses.
+                        </p>
+
+                    </div>
+
+                    <a href="/Product" class="view-products-btn">
+
+                        View Products
+
+                        <span>→</span>
+
+                    </a>
+
+                </div>
+
+
+                <!-- INVENTORY TABLE -->
+                <div class="inventory-table-wrapper">
+
+                    <table class="table inventory-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>RECORD ID</th>
+                                <th>PRODUCT</th>
+                                <th>WAREHOUSE</th>
+                                <th>QUANTITY</th>
+                                <th>STATUS</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for b in balance %}
+
+                            <tr>
+
+                                <td>
+
+                                    <span class="record-id">
+                                        #{{ b.bid }}
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    <div class="product-cell">
+
+                                        <div class="product-avatar">
+                                            P
+                                        </div>
+
+                                        <strong>
+                                            {{ b.product }}
+                                        </strong>
+
+                                    </div>
+
+                                </td>
+
+                                <td>
+
+                                    <div class="warehouse-cell">
+
+                                        <span class="warehouse-icon">
+                                            ⌖
+                                        </span>
+
+                                        {{ b.location }}
+
+                                    </div>
+
+                                </td>
+
+                                <td>
+
+                                    <strong class="quantity-value">
+                                        {{ b.quantity }}
+                                    </strong>
+
+                                </td>
+
+                                <td>
+
+                                    {% if b.quantity > 0 %}
+
+                                        <span class="stock-badge in-stock">
+                                            <span></span>
+                                            In Stock
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="stock-badge out-stock">
+                                            <span></span>
+                                            Out of Stock
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                            {% else %}
+
+                            <!-- EMPTY STATE -->
+                            <tr>
+
+                                <td colspan="5">
+
+                                    <div class="empty-state">
+
+                                        <div class="empty-icon">
+                                            ▤
+                                        </div>
+
+                                        <h3>
+                                            No inventory records yet
+                                        </h3>
+
+                                        <p>
+                                            Your warehouse inventory will
+                                            appear here when products are
+                                            transferred to a location.
+                                        </p>
+
+                                        <a href="/Product"
+                                           class="empty-action">
+
+                                            Explore Products →
+
+                                        </a>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+                <!-- TABLE FOOTER -->
+                <div class="table-footer">
+
+                    <span>
+                        Showing {{ balance|length }} inventory records
+                    </span>
+
+                    <span class="live-indicator">
+
+                        <span></span>
+
+                        Inventory Data
+
+                    </span>
+
+                </div>
+
+            </section>
+
+
+            <!-- QUICK ACCESS -->
+            <section class="quick-access-section">
+
+                <div class="quick-access-heading">
+
+                    <div>
+
+                        <h2>Quick Access</h2>
+
+                        <p>
+                            Manage your inventory operations.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="quick-access-grid">
+
+                    <!-- PRODUCTS -->
+                    <a href="/Product" class="quick-card">
+
+                        <div class="quick-icon blue-icon">
+                            ▤
+                        </div>
+
+                        <div>
+
+                            <strong>Products</strong>
+
+                            <span>
+                                Manage your products
+                            </span>
+
+                        </div>
+
+                        <span class="quick-arrow">
+                            →
+                        </span>
+
+                    </a>
+
+
+                    <!-- LOCATIONS -->
+                    <a href="/Location" class="quick-card">
+
+                        <div class="quick-icon green-icon">
+                            ⌖
+                        </div>
+
+                        <div>
+
+                            <strong>Locations</strong>
+
+                            <span>
+                                Manage warehouses
+                            </span>
+
+                        </div>
+
+                        <span class="quick-arrow">
+                            →
+                        </span>
+
+                    </a>
+
+
+                    <!-- TRANSFERS -->
+                    <a href="/Transfers" class="quick-card">
+
+                        <div class="quick-icon orange-icon">
+                            ⇄
+                        </div>
+
+                        <div>
+
+                            <strong>Transfers</strong>
+
+                            <span>
+                                Manage stock transfers
+                            </span>
+
+                        </div>
+
+                        <span class="quick-arrow">
+                            →
+                        </span>
+
+                    </a>
+
+                </div>
+
+            </section>
+
+
+            <!-- FOOTER -->
+            <footer class="dashboard-footer">
+
+                <span>
+                    Smart Inventory Management System
+                </span>
+
+                <span>
+                    Inventory Dashboard
+                </span>
+
+            </footer>
+
+            {% endblock content %}
+
+        </main>
+
+    </div>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+<script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
+
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
+
+</body>
+</html>

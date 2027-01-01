@@ -1,0 +1,314 @@
+{% extends "overview.html" %}
+{% block content %}
+
+<div class="management-page">
+
+    <!-- PAGE HEADER -->
+    <section class="management-heading">
+        <div>
+            <span class="welcome-label">INVENTORY MANAGEMENT</span>
+            <h1>Locations</h1>
+            <p>Organize and manage your warehouse locations.</p>
+        </div>
+
+        <button type="button"
+                class="product-add-button"
+                data-toggle="modal"
+                data-target="#addLocationModal">
+            <span>＋</span> Add Location
+        </button>
+    </section>
+
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} dashboard-alert">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+
+    <!-- STATISTICS -->
+    <section class="stats-grid management-stats">
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon blue-icon">⌖</div>
+                <span class="stat-tag">Locations</span>
+            </div>
+            <div class="stat-number">{{ details|length }}</div>
+            <div class="stat-description">Registered Locations</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon green-icon">▦</div>
+                <span class="stat-tag">Management</span>
+            </div>
+            <div class="stat-number">01</div>
+            <div class="stat-description">Location Directory</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon orange-icon">＋</div>
+                <span class="stat-tag">Actions</span>
+            </div>
+            <div class="stat-number">CRUD</div>
+            <div class="stat-description">Add, Edit & Remove Locations</div>
+        </div>
+
+    </section>
+
+
+    <!-- LOCATION CATALOG -->
+    <section class="inventory-section">
+
+        <div class="section-heading">
+            <div>
+                <span class="section-eyebrow">WAREHOUSE MANAGEMENT</span>
+                <h2>All Locations</h2>
+                <p>View and manage your registered warehouse locations.</p>
+            </div>
+
+            <span class="record-count">
+                {{ details|length }} Records
+            </span>
+        </div>
+
+
+        <!-- LOCATION TABLE -->
+        <div class="inventory-table-wrapper">
+
+            <table class="table inventory-table">
+
+                <thead>
+                    <tr>
+                        <th>LOCATION ID</th>
+                        <th>WAREHOUSE NAME</th>
+                        <th>STATUS</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for d in details %}
+
+                    <tr>
+
+                        <td>
+                            <span class="record-id">#{{ d.loc_id }}</span>
+                        </td>
+
+                        <td>
+                            <div class="product-cell">
+                                <div class="product-avatar location-avatar">
+                                    ⌖
+                                </div>
+                                <strong>{{ d.loc_name }}</strong>
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="stock-badge in-stock">
+                                <span></span> Registered
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="table-actions">
+
+                                <button type="button"
+                                        class="product-edit-button"
+                                        data-toggle="modal"
+                                        data-target="#editLocation{{ d.loc_id }}">
+                                    ✎ Edit
+                                </button>
+
+                                <a href="{{ url_for('delete', p_id=d.loc_id, type='location') }}"
+                                   class="product-delete-button"
+                                   onclick="return confirm('Are you sure you want to delete this location?')">
+                                    ✕ Delete
+                                </a>
+
+                            </div>
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="4">
+
+                            <div class="empty-state">
+                                <div class="empty-icon">⌖</div>
+
+                                <h3>No locations added yet</h3>
+
+                                <p>
+                                    Start by adding your first warehouse location.
+                                </p>
+
+                                <button type="button"
+                                        class="empty-action"
+                                        data-toggle="modal"
+                                        data-target="#addLocationModal">
+                                    ＋ Add Your First Location
+                                </button>
+                            </div>
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="table-footer">
+            <span>Showing {{ details|length }} locations</span>
+            <span class="live-indicator">
+                <span></span> Location Directory
+            </span>
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- ADD LOCATION MODAL -->
+<div class="modal fade" id="addLocationModal"
+     tabindex="-1" role="dialog"
+     aria-labelledby="addLocationLabel" aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered" role="document">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <div>
+                    <span class="section-eyebrow">WAREHOUSE MANAGEMENT</span>
+                    <h3 class="modal-title" id="addLocationLabel">
+                        Add New Location
+                    </h3>
+                </div>
+
+                <button type="button" class="close"
+                        data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <form action="" method="POST">
+
+                <div class="modal-body">
+
+                    {{ form.csrf_token() }}
+
+                    <div class="form-group">
+                        {{ form.locname.label(class="form-control-label") }}
+                        {{ form.locname(class="form-control form-control-lg",
+                           placeholder="Enter warehouse name") }}
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="modal-cancel-button"
+                            data-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    {{ form.locsubmit(class="product-add-button modal-submit") }}
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+
+<!-- EDIT LOCATION MODALS -->
+{% for d in details %}
+
+<div class="modal fade"
+     id="editLocation{{ d.loc_id }}"
+     tabindex="-1" role="dialog"
+     aria-labelledby="editLocationLabel{{ d.loc_id }}"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered" role="document">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <div>
+                    <span class="section-eyebrow">UPDATE WAREHOUSE</span>
+                    <h3 class="modal-title"
+                        id="editLocationLabel{{ d.loc_id }}">
+                        Edit Location
+                    </h3>
+                </div>
+
+                <button type="button" class="close"
+                        data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <form action="" method="POST">
+
+                <div class="modal-body">
+
+                    <input type="hidden"
+                           name="locid"
+                           value="{{ d.loc_id }}">
+
+                    <input type="hidden"
+                           name="locname"
+                           value="{{ d.loc_name }}">
+
+                    {{ lform.csrf_token() }}
+
+                    <div class="form-group">
+                        {{ lform.editlocname.label(class="form-control-label") }}
+
+                        {{ lform.editlocname(
+                            class="form-control form-control-lg",
+                            placeholder=d.loc_name
+                        ) }}
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button" class="modal-cancel-button"
+                            data-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    {{ lform.editlocsubmit(class="product-add-button modal-submit") }}
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+{% endfor %}
+
+{% endblock content %}

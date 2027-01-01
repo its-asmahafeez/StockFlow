@@ -1,0 +1,373 @@
+{% extends "overview.html" %}
+{% block content %}
+
+<div class="management-page">
+
+    <!-- PAGE HEADER -->
+    <section class="management-heading">
+
+        <div>
+            <span class="welcome-label">INVENTORY MANAGEMENT</span>
+            <h1>Transfers</h1>
+            <p>Track product movement between your warehouse locations.</p>
+        </div>
+
+        <button type="button"
+                class="product-add-button"
+                data-toggle="modal"
+                data-target="#moveProductModal">
+            ⇄ Move Product
+        </button>
+
+    </section>
+
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} dashboard-alert">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+
+    <!-- STATISTICS -->
+    <section class="stats-grid management-stats">
+
+        <div class="stat-card">
+
+            <div class="stat-top">
+                <div class="stat-icon blue-icon">⇄</div>
+                <span class="stat-tag">Activity</span>
+            </div>
+
+            <div class="stat-number">{{ details|length }}</div>
+
+            <div class="stat-description">
+                Total Transfers
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-top">
+                <div class="stat-icon green-icon">▦</div>
+                <span class="stat-tag">Movement</span>
+            </div>
+
+            <div class="stat-number">
+                {{ details|sum(attribute='pqty') }}
+            </div>
+
+            <div class="stat-description">
+                Total Units Transferred
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-top">
+                <div class="stat-icon orange-icon">⌖</div>
+                <span class="stat-tag">Warehouses</span>
+            </div>
+
+            <div class="stat-number">↔</div>
+
+            <div class="stat-description">
+                Warehouse-to-Warehouse Movement
+            </div>
+
+        </div>
+
+
+    </section>
+
+
+    <!-- TRANSFER HISTORY -->
+    <section class="inventory-section">
+
+        <div class="section-heading">
+
+            <div>
+                <span class="section-eyebrow">INVENTORY OPERATIONS</span>
+
+                <h2>Transfer History</h2>
+
+                <p>
+                    Monitor all product movements across your warehouses.
+                </p>
+            </div>
+
+            <span class="record-count">
+                {{ details|length }} Records
+            </span>
+
+        </div>
+
+
+        <!-- TRANSFER TABLE -->
+        <div class="inventory-table-wrapper">
+
+            <table class="table inventory-table">
+
+                <thead>
+
+                    <tr>
+                        <th>TRANSFER ID</th>
+                        <th>DATE & TIME</th>
+                        <th>SOURCE</th>
+                        <th>DESTINATION</th>
+                        <th>PRODUCT</th>
+                        <th>QUANTITY</th>
+                        <th>STATUS</th>
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for d in details %}
+
+                    <tr>
+
+                        <td>
+                            <span class="record-id">
+                                #{{ d.mid }}
+                            </span>
+                        </td>
+
+
+                        <td>
+                            <span class="transfer-date">
+                                {{ d.ts }}
+                            </span>
+                        </td>
+
+
+                        <td>
+                            <div class="warehouse-cell">
+                                <span class="warehouse-icon">⌖</span>
+                                {{ d.frm }}
+                            </div>
+                        </td>
+
+
+                        <td>
+                            <div class="warehouse-cell">
+                                <span class="warehouse-icon">⌖</span>
+                                {{ d.to }}
+                            </div>
+                        </td>
+
+
+                        <td>
+                            <div class="product-cell">
+                                <div class="product-avatar">
+                                    P
+                                </div>
+
+                                <strong>{{ d.pname }}</strong>
+                            </div>
+                        </td>
+
+
+                        <td>
+                            <strong class="quantity-value">
+                                {{ d.pqty }}
+                            </strong>
+                        </td>
+
+
+                        <td>
+                            <span class="stock-badge in-stock">
+                                <span></span> Completed
+                            </span>
+                        </td>
+
+                    </tr>
+
+
+                    {% else %}
+
+                    <tr>
+
+                        <td colspan="7">
+
+                            <div class="empty-state">
+
+                                <div class="empty-icon">⇄</div>
+
+                                <h3>No transfer records yet</h3>
+
+                                <p>
+                                    Your product movement history will
+                                    appear here after your first transfer.
+                                </p>
+
+                                <button type="button"
+                                        class="empty-action"
+                                        data-toggle="modal"
+                                        data-target="#moveProductModal">
+                                    ⇄ Move Your First Product
+                                </button>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- TABLE FOOTER -->
+        <div class="table-footer">
+
+            <span>
+                Showing {{ details|length }} transfer records
+            </span>
+
+            <span class="live-indicator">
+                <span></span> Transfer History
+            </span>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- MOVE PRODUCT MODAL -->
+<div class="modal fade"
+     id="moveProductModal"
+     tabindex="-1"
+     role="dialog"
+     aria-labelledby="moveProductLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered" role="document">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <div>
+                    <span class="section-eyebrow">INVENTORY OPERATIONS</span>
+
+                    <h3 class="modal-title" id="moveProductLabel">
+                        Move Product
+                    </h3>
+                </div>
+
+                <button type="button"
+                        class="close"
+                        data-dismiss="modal"
+                        aria-label="Close">
+
+                    <span aria-hidden="true">&times;</span>
+
+                </button>
+
+            </div>
+
+
+            <form action="" method="POST">
+
+                <div class="modal-body">
+
+                    {{ form.csrf_token() }}
+
+
+                    <div class="form-group">
+
+                        {{ form.mprodname.label(class="form-control-label") }}
+
+                        {{ form.mprodname(
+                            class="form-control form-control-lg"
+                        ) }}
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        {{ form.src.label(class="form-control-label") }}
+
+                        {{ form.src(
+                            class="form-control form-control-lg"
+                        ) }}
+
+                    </div>
+
+
+                    <div class="transfer-arrow">
+                        ↓
+                    </div>
+
+
+                    <div class="form-group">
+
+                        {{ form.destination.label(class="form-control-label") }}
+
+                        {{ form.destination(
+                            class="form-control form-control-lg"
+                        ) }}
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        {{ form.mprodqty.label(class="form-control-label") }}
+
+                        {{ form.mprodqty(
+                            class="form-control form-control-lg",
+                            placeholder="Enter transfer quantity"
+                        ) }}
+
+                    </div>
+
+
+                </div>
+
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="modal-cancel-button"
+                            data-dismiss="modal">
+
+                        Cancel
+
+                    </button>
+
+
+                    {{ form.movesubmit(class="product-add-button modal-submit") }}
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+{% endblock content %}
